@@ -32,7 +32,7 @@ class Comm:
         files = {}
         for k,v in params.items():
             if hasattr(v, 'read'):
-                files[k] = v
+                pass
             else:
                 new_params[k] = v
         return new_params, files
