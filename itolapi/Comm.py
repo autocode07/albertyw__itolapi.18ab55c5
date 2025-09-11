@@ -68,8 +68,11 @@ class Comm:
         Submit an export request to Itol using api at self.export_url
         @return: true if connection was established to server
         """
-        params, files = Comm.pull_out_files(params)
-        response = requests.post(self.export_url, data=params, files=files)
-        self.export_output = response.text
-        return self.export_output
+        try:
+            params, files = Comm.pull_out_files(params)
+            response = requests.post(self.export_url, data=params, files=files)
+            self.export_output = response.text
+            return True
+        except:
+            return False
 
