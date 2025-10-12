@@ -44,10 +44,7 @@ class Comm:
         """
         params, files = Comm.pull_out_files(params)
         response = requests.post(self.upload_url, data=params, files=files)
-        data = response.text
-        self.upload_output = data
-        good_upload = self.parse_upload()
-        return good_upload
+        self.upload_output = response.text
 
     def parse_upload(self):
         """
