@@ -42,12 +42,13 @@ class Comm:
         Submit the File to Itol using api at self.upload_url
         params is the dictionary of variables that will be uploaded
         """
-        params, files = Comm.pull_out_files(params)
-        response = requests.post(self.upload_url, data=params, files=files)
-        data = response.text
-        self.upload_output = data
-        good_upload = self.parse_upload()
-        return good_upload
+        import requests
+    
+        # Submit the data to iTOL using POST request
+        response = requests.post(self.upload_url, data=params)
+    
+        # Return the response from the server
+        return response
 
     def parse_upload(self):
         """
