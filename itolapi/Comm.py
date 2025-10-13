@@ -55,13 +55,44 @@ class Comm:
         The output is read from self.upload_output
         @return: True if the tree is uploaded successfully or successfully with warnings; False if error occured
         """
-        if self.upload_output.find('SUCCESS') == -1:
-            # Fatal Error
-            self.warnings = [self.upload_output]
+        if not self.upload_output:
             return False
-        self.warnings = self.upload_output.strip().split("\n")[0:-1]
-        self.tree_id = self.upload_output.strip().split("\n")[-1].split()[1]
-        return True
+    
+        lines = self.upload_output.strip().split('\n')
+    
+        # Reset warnings for this parse
+        self.warnings = []
+    
+        for line in lines:
+            line = line.strip()
+        
+            # Check for success and extract tree ID
+            if line.startswith('SUCCESS'):
+                # Format is typically "SUCCESS: tree_id"
+                parts = line.split(':', 1)
+                if len(parts) > 1:
+                    self.tree_id = parts[1].strip()
+                return True
+            
+            # Check for warnings
+            elif line.startswith('WARNING'):
+                # Extract warning message
+                parts = line.split(':', 1)
+                if len(parts) > 1:
+                    self.warnings.append(parts[1].strip())
+                else:
+                    self.warnings.append(line)
+                
+            # Check for errors
+            elif line.startswith('ERROR') or line.startswith('FATAL'):
+                return False
+    
+        # If we found warnings but no explicit success/error, check if we have a tree_id
+        if self.warnings and self.tree_id:
+            return True
+        
+        # If no clear success indicator was found, assume failure
+        return False
 
     def export_image(self, params):
         """
